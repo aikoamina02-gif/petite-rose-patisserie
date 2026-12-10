@@ -1,0 +1,2063 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Petite Rosé Pâtisserie - Tugas Pemrograman Web</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Palet Warna Light Mode (Cream & Dusty Rose) */
+        :root {
+            --bg-cream: #fdf8f7;
+            --dot-blush: #f2dede;
+            --card-white: #ffffff;
+            --dusty-pink: #d99b9b;
+            --rose-brown: #a6636b;
+            --soft-blush: #edd1d1;
+            --cream-box: #faf2f1;
+            --text-color: #594346;
+            --text-muted: #8a6d71;
+            --header-grad-1: #e3b2b2;
+            --header-grad-2: #d48c92;
+            --header-text: #fffaf9;
+            --card-shadow: rgba(166, 99, 107, 0.08);
+            --checked-bg: #f7eceb;
+        }
+
+        /* Palet Warna Dark Pink Mode (Deep Berry & Soft Rose) */
+        body.dark-pink {
+            --bg-cream: #23171b;
+            --dot-blush: #38242b;
+            --card-white: #2e1f24;
+            --dusty-pink: #e08d9d;
+            --rose-brown: #f4b8c4;
+            --soft-blush: #4a323a;
+            --cream-box: #3a272d;
+            --text-color: #f7e6ea;
+            --text-muted: #c9a7b0;
+            --header-grad-1: #472833;
+            --header-grad-2: #633443;
+            --header-text: #ffeef2;
+            --card-shadow: rgba(12, 6, 8, 0.45);
+            --checked-bg: #26181c;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-cream);
+            background-image: radial-gradient(var(--dot-blush) 1.5px, transparent 1.5px);
+            background-size: 26px 26px;
+            color: var(--text-color);
+            line-height: 1.65;
+            transition: background-color 0.35s ease, color 0.35s ease;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-5px); }
+        }
+
+        @keyframes fadeInPage {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Header / Navbar Estetik */
+        header {
+            position: relative;
+            background: linear-gradient(135deg, var(--header-grad-1), var(--header-grad-2));
+            color: var(--header-text);
+            text-align: center;
+            padding: 3.6rem 1rem 2.8rem;
+            border-bottom-left-radius: 40px;
+            border-bottom-right-radius: 40px;
+            box-shadow: 0 8px 25px rgba(166, 99, 107, 0.22);
+            border-bottom: 2px solid var(--soft-blush);
+            transition: background 0.35s ease, border-color 0.35s ease;
+        }
+
+        .sidebar-toggle {
+            position: absolute;
+            top: 20px;
+            left: 22px;
+            background-color: var(--card-white);
+            color: var(--rose-brown);
+            border: 1.5px solid var(--soft-blush);
+            padding: 0.5rem 1.1rem;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            letter-spacing: 0.3px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px var(--card-shadow);
+            transition: all 0.25s ease;
+        }
+
+        .top-right-controls {
+            position: absolute;
+            top: 20px;
+            right: 22px;
+            display: flex;
+            gap: 0.55rem;
+            align-items: center;
+        }
+
+        .theme-toggle, .lang-toggle {
+            background-color: var(--card-white);
+            color: var(--rose-brown);
+            border: 1.5px solid var(--soft-blush);
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.84rem;
+            letter-spacing: 0.3px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px var(--card-shadow);
+            transition: all 0.25s ease;
+        }
+
+        .sidebar-toggle:hover, .theme-toggle:hover, .lang-toggle:hover {
+            transform: translateY(-2px);
+            border-color: var(--dusty-pink);
+        }
+
+        header h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.4rem;
+            display: inline-block;
+            animation: float 3.5s ease-in-out infinite;
+            cursor: pointer;
+        }
+
+        header p {
+            font-size: 0.95rem;
+            opacity: 0.92;
+            font-weight: 400;
+            letter-spacing: 0.3px;
+        }
+
+        /* Desain Sidebar (Slide Bar) */
+        .sidebar-backdrop {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(20, 10, 14, 0.45);
+            backdrop-filter: blur(3px);
+            z-index: 150;
+        }
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: -320px;
+            width: 300px;
+            height: 100%;
+            background-color: var(--bg-cream);
+            border-right: 2px solid var(--soft-blush);
+            border-top-right-radius: 32px;
+            border-bottom-right-radius: 32px;
+            padding: 2rem 1.5rem;
+            box-shadow: 8px 0 30px var(--card-shadow);
+            transition: left 0.35s cubic-bezier(0.25, 0.8, 0.25, 1), background-color 0.35s ease;
+            z-index: 200;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar.open { left: 0; }
+
+        .sidebar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1.5px solid var(--soft-blush);
+            padding-bottom: 0.9rem;
+            margin-bottom: 1.2rem;
+        }
+
+        .sidebar-header h2 {
+            font-family: 'Playfair Display', serif;
+            color: var(--rose-brown);
+            font-size: 1.35rem;
+        }
+
+        .close-sidebar {
+            background: var(--cream-box);
+            color: var(--rose-brown);
+            border: 1px solid var(--soft-blush);
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .close-sidebar:hover { background: var(--soft-blush); }
+
+        .member-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.85rem;
+        }
+
+        .member-list li {
+            background-color: var(--card-white);
+            border: 1.5px solid var(--soft-blush);
+            border-radius: 16px;
+            padding: 0.85rem 1rem;
+            font-weight: 600;
+            font-size: 0.92rem;
+            color: var(--text-color);
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            box-shadow: 0 4px 12px var(--card-shadow);
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+
+        .member-list li:hover {
+            transform: translateX(5px);
+            border-color: var(--dusty-pink);
+        }
+
+        .member-num {
+            background-color: var(--dusty-pink);
+            color: white;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 0.8rem;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        body.dark-pink .member-num { color: #23171b; }
+
+        .course-info-box {
+            margin-top: 1.5rem;
+            background-color: var(--cream-box);
+            border: 1.5px dashed var(--dusty-pink);
+            border-radius: 18px;
+            padding: 1rem;
+            font-size: 0.83rem;
+            color: var(--text-color);
+            line-height: 1.55;
+        }
+
+        .course-info-box strong {
+            display: block;
+            color: var(--rose-brown);
+            font-size: 0.88rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .sidebar-footer {
+            margin-top: auto;
+            padding-top: 1rem;
+            text-align: center;
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-size: 0.9rem;
+            color: var(--rose-brown);
+        }
+
+        /* Container Utama */
+        .container {
+            max-width: 1020px;
+            margin: 2.2rem auto;
+            padding: 0 1.5rem;
+        }
+
+        /* ================= SEARCH, FILTER & ADD BUTTON ================= */
+        .filter-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.1rem;
+            margin-bottom: 2.2rem;
+        }
+
+        .search-add-row {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0.8rem;
+            width: 100%;
+            max-width: 620px;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            position: relative;
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 0.8rem 1.2rem 0.8rem 2.8rem;
+            border-radius: 50px;
+            border: 1.5px solid var(--soft-blush);
+            background-color: var(--card-white);
+            color: var(--text-color);
+            font-size: 0.9rem;
+            outline: none;
+            box-shadow: 0 6px 18px var(--card-shadow);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.35s ease;
+        }
+
+        .search-box input::placeholder { color: var(--text-muted); }
+
+        .search-box input:focus {
+            border-color: var(--dusty-pink);
+            box-shadow: 0 6px 20px rgba(224, 141, 157, 0.25);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1rem;
+            color: var(--rose-brown);
+        }
+
+        .add-recipe-btn {
+            background-color: var(--dusty-pink);
+            color: white;
+            border: none;
+            padding: 0.8rem 1.3rem;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.88rem;
+            cursor: pointer;
+            box-shadow: 0 6px 16px rgba(217, 155, 155, 0.35);
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        body.dark-pink .add-recipe-btn { color: #23171b; font-weight: 700; }
+
+        .add-recipe-btn:hover {
+            background-color: var(--rose-brown);
+            transform: translateY(-2px);
+        }
+
+        .category-pills {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.6rem;
+        }
+
+        .cat-btn {
+            background-color: var(--card-white);
+            color: var(--rose-brown);
+            border: 1.5px solid var(--soft-blush);
+            padding: 0.45rem 1.1rem;
+            border-radius: 50px;
+            font-size: 0.84rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .cat-btn:hover {
+            border-color: var(--dusty-pink);
+            background-color: var(--cream-box);
+        }
+
+        .cat-btn.active {
+            background-color: var(--dusty-pink);
+            color: white;
+            border-color: var(--dusty-pink);
+            box-shadow: 0 4px 10px rgba(217, 155, 155, 0.35);
+        }
+
+        body.dark-pink .cat-btn.active { color: #23171b; font-weight: 700; }
+
+        .empty-state {
+            display: none;
+            text-align: center;
+            padding: 3rem 1rem;
+            background-color: var(--card-white);
+            border: 1.5px dashed var(--soft-blush);
+            border-radius: 26px;
+            color: var(--text-muted);
+        }
+
+        /* ================= PAGE 1: DAFTAR MENU ================= */
+        #homePage { animation: fadeInPage 0.35s ease; }
+
+        .recipe-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+        }
+
+        .card {
+            position: relative;
+            background-color: var(--card-white);
+            border: 1.5px solid var(--soft-blush);
+            border-radius: 26px;
+            padding: 1.4rem;
+            box-shadow: 0 10px 25px var(--card-shadow);
+            transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease, background-color 0.35s ease;
+            display: flex;
+            flex-direction: column;
+            cursor: pointer;
+        }
+
+        .card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 15px 32px rgba(224, 141, 157, 0.2);
+            border-color: var(--dusty-pink);
+        }
+
+        .ribbon-sticker {
+            position: absolute;
+            top: -14px;
+            right: 20px;
+            font-size: 1.65rem;
+            z-index: 5;
+            filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.2));
+        }
+
+        .menu-img-wrapper {
+            width: 100%;
+            height: 185px;
+            border-radius: 18px;
+            overflow: hidden;
+            margin-bottom: 1rem;
+            border: 1.5px solid var(--soft-blush);
+            background-color: var(--cream-box);
+        }
+
+        .menu-img-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.4s ease;
+        }
+
+        .card:hover .menu-img-wrapper img { transform: scale(1.07); }
+
+        .top-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.7rem;
+        }
+
+        .card-actions-mini {
+            display: flex;
+            gap: 0.4rem;
+            align-items: center;
+        }
+
+        .badge {
+            background-color: var(--cream-box);
+            color: var(--rose-brown);
+            border: 1px solid var(--soft-blush);
+            padding: 0.25rem 0.8rem;
+            border-radius: 50px;
+            font-size: 0.78rem;
+            font-weight: 600;
+        }
+
+        .love-btn, .delete-btn {
+            background: var(--cream-box);
+            border: 1px solid var(--soft-blush);
+            border-radius: 50%;
+            width: 32px;
+            height: 32px;
+            font-size: 0.88rem;
+            cursor: pointer;
+            transition: transform 0.2s, background-color 0.2s;
+            z-index: 2;
+        }
+
+        .love-btn:hover, .delete-btn:hover { transform: scale(1.15); }
+        .delete-btn:hover { background-color: #ffe3e6; }
+
+        .card h2 {
+            font-family: 'Playfair Display', serif;
+            color: var(--rose-brown);
+            font-size: 1.4rem;
+            margin-bottom: 0.45rem;
+        }
+
+        .card p.desc {
+            font-size: 0.88rem;
+            margin-bottom: 1rem;
+            color: var(--text-muted);
+        }
+
+        .ingredients {
+            background-color: var(--cream-box);
+            padding: 1rem;
+            border-radius: 18px;
+            margin-bottom: 1.2rem;
+            border: 1px solid var(--soft-blush);
+            flex-grow: 1;
+            transition: background-color 0.35s ease;
+        }
+
+        .ingredients h3 {
+            font-size: 0.9rem;
+            color: var(--rose-brown);
+            margin-bottom: 0.4rem;
+            font-weight: 700;
+        }
+
+        .ingredients ul {
+            padding-left: 1.2rem;
+            font-size: 0.84rem;
+            color: var(--text-color);
+        }
+
+        .ingredients li { margin-bottom: 0.2rem; }
+
+        .btn {
+            display: block;
+            width: 100%;
+            text-align: center;
+            background-color: var(--dusty-pink);
+            color: white;
+            padding: 0.75rem;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            letter-spacing: 0.3px;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(217, 155, 155, 0.3);
+            transition: all 0.2s ease;
+        }
+
+        body.dark-pink .btn { color: #23171b; font-weight: 700; }
+
+        .btn:hover {
+            background-color: var(--rose-brown);
+            transform: translateY(-1px);
+        }
+
+        .cute-note {
+            margin-top: 2.8rem;
+            background-color: var(--card-white);
+            border: 1.5px dashed var(--dusty-pink);
+            border-radius: 22px;
+            padding: 1.2rem 1.5rem;
+            text-align: center;
+            color: var(--rose-brown);
+            font-size: 0.92rem;
+            font-weight: 500;
+            box-shadow: 0 6px 18px var(--card-shadow);
+            transition: background-color 0.35s ease;
+        }
+
+        /* ================= PAGE 2: HALAMAN DETAIL RESEP ================= */
+        #detailPage {
+            display: none;
+            animation: fadeInPage 0.35s ease;
+        }
+
+        .detail-top-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .right-action-group {
+            display: flex;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+        }
+
+        .back-btn, .copy-btn, .print-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background-color: var(--card-white);
+            color: var(--rose-brown);
+            border: 1.5px solid var(--soft-blush);
+            padding: 0.6rem 1.2rem;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.86rem;
+            cursor: pointer;
+            box-shadow: 0 4px 12px var(--card-shadow);
+            transition: all 0.2s ease;
+        }
+
+        .back-btn:hover {
+            background-color: var(--cream-box);
+            transform: translateX(-4px);
+            border-color: var(--dusty-pink);
+        }
+
+        .copy-btn:hover, .print-btn:hover {
+            background-color: var(--cream-box);
+            border-color: var(--dusty-pink);
+        }
+
+        .detail-card {
+            background-color: var(--card-white);
+            border: 1.5px solid var(--soft-blush);
+            border-radius: 32px;
+            padding: 2.2rem;
+            box-shadow: 0 12px 32px var(--card-shadow);
+            transition: background-color 0.35s ease;
+        }
+
+        .detail-hero {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 2rem;
+            align-items: center;
+            margin-bottom: 2.2rem;
+            padding-bottom: 2rem;
+            border-bottom: 1.5px dashed var(--soft-blush);
+        }
+
+        .detail-img {
+            width: 100%;
+            height: 270px;
+            border-radius: 22px;
+            object-fit: cover;
+            border: 2px solid var(--soft-blush);
+            box-shadow: 0 8px 20px var(--card-shadow);
+        }
+
+        .detail-title-area h2 {
+            font-family: 'Playfair Display', serif;
+            color: var(--rose-brown);
+            font-size: 2rem;
+            margin-bottom: 0.6rem;
+        }
+
+        .detail-title-area p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin-bottom: 1.2rem;
+        }
+
+        .meta-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+        }
+
+        .meta-pill {
+            background-color: var(--cream-box);
+            color: var(--rose-brown);
+            border: 1px solid var(--soft-blush);
+            padding: 0.4rem 0.95rem;
+            border-radius: 50px;
+            font-size: 0.82rem;
+            font-weight: 600;
+        }
+
+        /* Kitchen Timer Mini */
+        .timer-box {
+            margin-top: 1.2rem;
+            background-color: var(--cream-box);
+            border: 1px solid var(--soft-blush);
+            border-radius: 18px;
+            padding: 0.85rem 1.1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.7rem;
+        }
+
+        .timer-display {
+            font-weight: 700;
+            font-size: 1.05rem;
+            color: var(--rose-brown);
+        }
+
+        .timer-controls {
+            display: flex;
+            gap: 0.4rem;
+            flex-wrap: wrap;
+        }
+
+        .timer-btn {
+            background-color: var(--card-white);
+            color: var(--rose-brown);
+            border: 1px solid var(--soft-blush);
+            padding: 0.3rem 0.7rem;
+            border-radius: 50px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .timer-btn:hover {
+            background-color: var(--dusty-pink);
+            color: white;
+        }
+
+        body.dark-pink .timer-btn:hover { color: #23171b; }
+
+        .detail-body {
+            display: grid;
+            grid-template-columns: 1.05fr 1.45fr;
+            gap: 2rem;
+        }
+
+        .detail-section-box {
+            background-color: var(--cream-box);
+            border: 1px solid var(--soft-blush);
+            border-radius: 22px;
+            padding: 1.5rem;
+            transition: background-color 0.35s ease;
+        }
+
+        .ingredients-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 0.8rem;
+        }
+
+        .detail-section-box h3 {
+            font-family: 'Playfair Display', serif;
+            color: var(--rose-brown);
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .portion-selector {
+            display: flex;
+            gap: 0.35rem;
+            background-color: var(--card-white);
+            padding: 0.25rem;
+            border-radius: 50px;
+            border: 1px solid var(--soft-blush);
+        }
+
+        .portion-btn {
+            background: transparent;
+            border: none;
+            color: var(--rose-brown);
+            font-size: 0.78rem;
+            font-weight: 700;
+            padding: 0.25rem 0.65rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .portion-btn.active {
+            background-color: var(--dusty-pink);
+            color: white;
+        }
+
+        body.dark-pink .portion-btn.active { color: #23171b; }
+
+        .check-hint {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            margin-bottom: 0.9rem;
+            font-style: italic;
+        }
+
+        .detail-ingredients-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+        }
+
+        .detail-ingredients-list li {
+            font-size: 0.92rem;
+            padding: 0.55rem 0.85rem;
+            background-color: var(--card-white);
+            border: 1px solid var(--soft-blush);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            user-select: none;
+        }
+
+        .detail-ingredients-list li:hover { border-color: var(--dusty-pink); }
+
+        .detail-ingredients-list li.checked {
+            background-color: var(--checked-bg);
+            color: var(--text-muted);
+            text-decoration: line-through;
+            opacity: 0.7;
+        }
+
+        .check-box-icon { font-size: 1rem; flex-shrink: 0; }
+
+        .detail-steps-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-top: 0.8rem;
+        }
+
+        .detail-steps-list li {
+            background-color: var(--card-white);
+            border: 1px solid var(--soft-blush);
+            border-radius: 16px;
+            padding: 1rem 1.2rem;
+            font-size: 0.92rem;
+            display: flex;
+            gap: 0.9rem;
+            align-items: flex-start;
+            transition: background-color 0.35s ease;
+        }
+
+        .step-number {
+            background-color: var(--dusty-pink);
+            color: white;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: 700;
+            font-size: 0.85rem;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        body.dark-pink .step-number { color: #23171b; }
+
+        .chef-tip-box {
+            margin-top: 1.8rem;
+            background-color: var(--cream-box);
+            border: 1.5px dashed var(--dusty-pink);
+            border-radius: 18px;
+            padding: 1.1rem 1.4rem;
+            font-size: 0.9rem;
+            color: var(--rose-brown);
+            transition: background-color 0.35s ease;
+        }
+
+        /* ================= MODAL TAMBAH RESEP BARU ================= */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(20, 10, 14, 0.5);
+            backdrop-filter: blur(4px);
+            justify-content: center;
+            align-items: center;
+            z-index: 300;
+            padding: 1rem;
+        }
+
+        .modal-box {
+            background: var(--card-white);
+            border: 2px solid var(--soft-blush);
+            border-radius: 28px;
+            max-width: 480px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 1.8rem;
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.25);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.2rem;
+            border-bottom: 1px solid var(--soft-blush);
+            padding-bottom: 0.7rem;
+        }
+
+        .modal-header h3 {
+            font-family: 'Playfair Display', serif;
+            color: var(--rose-brown);
+            font-size: 1.4rem;
+        }
+
+        .form-group {
+            margin-bottom: 0.95rem;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.84rem;
+            font-weight: 600;
+            color: var(--rose-brown);
+            margin-bottom: 0.35rem;
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 0.65rem 0.9rem;
+            border-radius: 14px;
+            border: 1.5px solid var(--soft-blush);
+            background-color: var(--cream-box);
+            color: var(--text-color);
+            font-size: 0.88rem;
+            outline: none;
+        }
+
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            border-color: var(--dusty-pink);
+        }
+
+        /* Toast Notifikasi Kecil */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background-color: var(--rose-brown);
+            color: var(--bg-cream);
+            padding: 0.75rem 1.3rem;
+            border-radius: 50px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+            opacity: 0;
+            transform: translateY(15px);
+            pointer-events: none;
+            transition: all 0.3s ease;
+            z-index: 400;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 2rem;
+            margin-top: 1.5rem;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        /* Pengaturan Khusus Saat Dicetak / Disimpan ke PDF */
+        @media print {
+            body {
+                background: white !important;
+                color: #333 !important;
+            }
+            header, .detail-top-actions, .timer-box, .portion-selector, .check-hint, footer, .sidebar, .sidebar-backdrop {
+                display: none !important;
+            }
+            .container {
+                margin: 0 !important;
+                padding: 0 !important;
+                max-width: 100% !important;
+            }
+            .detail-card {
+                box-shadow: none !important;
+                border: none !important;
+                padding: 0 !important;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .detail-hero, .detail-body { grid-template-columns: 1fr; }
+            .detail-img { height: 220px; }
+        }
+
+        @media (max-width: 680px) {
+            header { padding-top: 5.2rem; }
+            header h1 { font-size: 1.95rem; }
+            .sidebar-toggle { left: 12px; top: 16px; padding: 0.42rem 0.8rem; font-size: 0.76rem; }
+            .top-right-controls { right: 12px; top: 16px; gap: 0.4rem; }
+            .theme-toggle, .lang-toggle { padding: 0.42rem 0.75rem; font-size: 0.76rem; }
+            .detail-card { padding: 1.4rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Overlay & Slide Bar Nama Kelompok -->
+    <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="toggleSidebar()"></div>
+    <aside class="sidebar" id="groupSidebar">
+        <div class="sidebar-header">
+            <h2 id="sidebarTitle">🎀 Nama Kelompok</h2>
+            <button class="close-sidebar" onclick="toggleSidebar()">✕</button>
+        </div>
+        <ol class="member-list">
+            <li><span class="member-num">1</span> Azwa Nabila Putri</li>
+            <li><span class="member-num">2</span> Aiko Amina</li>
+            <li><span class="member-num">3</span> Raditya Niki F</li>
+        </ol>
+
+        <div class="course-info-box" id="courseInfoBox">
+            <strong>💻 Informasi Proyek</strong>
+            Tugas Mata Kuliah: <b>Pemrograman Web</b><br>
+            Tema: Katalog Resep Dessert Interaktif (HTML5, CSS3 & Vanilla JavaScript)
+        </div>
+
+        <div class="sidebar-footer">
+            Petite Rosé Pâtisserie Team 🌷
+        </div>
+    </aside>
+
+    <header>
+        <button class="sidebar-toggle" id="sidebarBtn" onclick="toggleSidebar()">🎀 Nama Kelompok</button>
+        <div class="top-right-controls">
+            <button class="lang-toggle" id="langBtn" onclick="toggleLanguage()">🇬🇧 EN</button>
+            <button class="theme-toggle" id="themeBtn" onclick="toggleDarkPink()">🌙 Dark Pink</button>
+        </div>
+        <h1 onclick="kembaliKeMenu()">Petite Rosé Pâtisserie</h1>
+        <p id="headerSubtitle">✨ Koleksi resep dessert manis, lembut & aesthetic ✨</p>
+    </header>
+
+    <main class="container">
+        
+        <!-- ================= PAGE 1: DAFTAR MENU UTAMA ================= -->
+        <section id="homePage">
+            
+            <!-- Kotak Pencarian, Tombol Tambah Resep & Filter Kategori -->
+            <div class="filter-section">
+                <div class="search-add-row">
+                    <div class="search-box">
+                        <span class="search-icon">🔍</span>
+                        <input type="text" id="searchInput" placeholder="Cari resep dessert manis..." oninput="filterMenu()">
+                    </div>
+                    <button class="add-recipe-btn" id="addRecipeBtn" onclick="bukaModalTambah()">+ Tambah Resep ✨</button>
+                </div>
+
+                <div class="category-pills">
+                    <button class="cat-btn active" id="catAll" onclick="pilihKategori('semua', this)">✨ Semua Menu</button>
+                    <button class="cat-btn" id="catDrink" onclick="pilihKategori('minuman', this)">🥤 Minuman</button>
+                    <button class="cat-btn" id="catCake" onclick="pilihKategori('kue', this)">🥞 Kue & Pastry</button>
+                    <button class="cat-btn" id="catNoBake" onclick="pilihKategori('tanpa-masak', this)">🍨 Tanpa Masak</button>
+                    <button class="cat-btn" id="catFav" onclick="pilihKategori('favorit', this)">🩷 Favoritku</button>
+                </div>
+            </div>
+
+            <!-- Grid Kartu Resep (Dirender otomatis oleh JavaScript) -->
+            <div class="recipe-grid" id="recipeGrid"></div>
+
+            <!-- Pesan jika pencarian kosong -->
+            <div class="empty-state" id="emptyState">
+                <h3 id="emptyTitle">🌸 Yah, resep yang dicari belum ketemu...</h3>
+                <p id="emptyDesc">Coba kata kunci lain atau klik tombol "Semua Menu" di atas ya!</p>
+            </div>
+
+            <div class="cute-note" id="cuteNote">
+                🌷 Klik salah satu kartu menu untuk membuka halaman resep lengkap, checklist bahan, timer masak & kalkulator porsi! 🍰🤍
+            </div>
+        </section>
+
+        <!-- ================= PAGE 2: HALAMAN DETAIL RESEP LENGKAP ================= -->
+        <section id="detailPage">
+            <div class="detail-top-actions">
+                <button class="back-btn" id="backBtn" onclick="kembaliKeMenu()">← Kembali ke Daftar Menu</button>
+                <div class="right-action-group">
+                    <button class="copy-btn" id="copyBtn" onclick="salinBahan()">📋 Salin Bahan</button>
+                    <button class="print-btn" id="printBtn" onclick="window.print()">🖨️ Cetak / PDF</button>
+                </div>
+            </div>
+
+            <div class="detail-card">
+                <div class="detail-hero">
+                    <img id="detailImg" class="detail-img" src="" alt="Foto Menu" onerror="gambarFallback(this)">
+                    <div class="detail-title-area">
+                        <h2 id="detailTitle">Judul Menu</h2>
+                        <p id="detailDesc">Deskripsi lengkap menu.</p>
+                        <div class="meta-pills">
+                            <span class="meta-pill" id="detailTime">⏱️ 15 Menit</span>
+                            <span class="meta-pill" id="detailPortion">🍽️ 1 Gelas</span>
+                            <span class="meta-pill" id="detailCalorie">🔥 ±220 kkal</span>
+                            <span class="meta-pill" id="detailCost">💰 ±Rp 15.000</span>
+                        </div>
+
+                        <!-- Kitchen Timer Mini -->
+                        <div class="timer-box">
+                            <span class="timer-display" id="timerDisplay">⏲️ Timer: 00:00</span>
+                            <div class="timer-controls">
+                                <button class="timer-btn" id="tBtn2" onclick="mulaiTimer(2)">2 Mnt</button>
+                                <button class="timer-btn" id="tBtn10" onclick="mulaiTimer(10)">10 Mnt</button>
+                                <button class="timer-btn" id="tBtn15" onclick="mulaiTimer(15)">15 Mnt</button>
+                                <button class="timer-btn" id="tBtnStop" onclick="resetTimer()">Stop</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="detail-body">
+                    <!-- Kolom Kiri: Takaran Bahan + Kalkulator Porsi + Checklist -->
+                    <div class="detail-section-box">
+                        <div class="ingredients-header">
+                            <h3 id="detailIngHeading">🥣 Bahan-Bahan</h3>
+                            <div class="portion-selector">
+                                <button class="portion-btn active" onclick="ubahPorsi(1, this)">1x</button>
+                                <button class="portion-btn" onclick="ubahPorsi(2, this)">2x</button>
+                                <button class="portion-btn" onclick="ubahPorsi(3, this)">3x</button>
+                            </div>
+                        </div>
+                        <p class="check-hint" id="checkHint">✨ Klik bahan di bawah untuk mencentang yang sudah siap:</p>
+                        <ul class="detail-ingredients-list" id="detailIngredients"></ul>
+                    </div>
+
+                    <!-- Kolom Kanan: Langkah Pembuatan Lengkap -->
+                    <div class="detail-section-box">
+                        <h3 id="detailStepHeading">👩‍🍳 Cara Membuat</h3>
+                        <ol class="detail-steps-list" id="detailSteps"></ol>
+                    </div>
+                </div>
+
+                <div class="chef-tip-box" id="detailTip">
+                    💡 <strong>Tips Dapur:</strong> ...
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Modal Form Tambah Resep Baru -->
+    <div class="modal-overlay" id="addModal" onclick="tutupModalTambah()">
+        <div class="modal-box" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h3 id="modalTitle">🍰 Tambah Resep Baru</h3>
+                <button class="close-sidebar" onclick="tutupModalTambah()">✕</button>
+            </div>
+            <form onsubmit="simpanResepBaru(event)">
+                <div class="form-group">
+                    <label id="lblName">Nama Menu Dessert</label>
+                    <input type="text" id="newTitle" placeholder="Contoh: Pink Matcha Latte 🍵" required>
+                </div>
+                <div class="form-group">
+                    <label id="lblCat">Kategori</label>
+                    <select id="newCategory">
+                        <option value="minuman" id="optDrink">🥤 Minuman</option>
+                        <option value="kue" id="optCake">🥞 Kue & Pastry</option>
+                        <option value="tanpa-masak" id="optNoBake">🍨 Tanpa Masak</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label id="lblImg">Pilih Foto Aesthetic</label>
+                    <select id="newImage">
+                        <option value="https://images.unsplash.com/photo-1551024601-bec78aea704b?auto=format&fit=crop&w=800&q=80">🍩 Pink Glazed Donut</option>
+                        <option value="https://images.unsplash.com/photo-1563805042-7684c019e1cb?auto=format&fit=crop&w=800&q=80">🍨 Strawberry Ice Cream Parfait</option>
+                        <option value="https://images.unsplash.com/photo-1558961363-fa8fdf82db35?auto=format&fit=crop&w=800&q=80">🧁 Pink Cupcake</option>
+                        <option value="https://images.unsplash.com/photo-1553530666-ba11a7da3888?auto=format&fit=crop&w=800&q=80">🍓 Strawberry Milk Drink</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label id="lblDesc">Deskripsi Singkat</label>
+                    <input type="text" id="newDesc" placeholder="Deskripsi singkat tentang menu ini..." required>
+                </div>
+                <div class="form-group">
+                    <label id="lblIng">Daftar Bahan (pisahkan dengan enter)</label>
+                    <textarea id="newIngredients" rows="3" placeholder="200 ml susu cair&#10;2 sdm sirup stroberi&#10;Es batu secukupnya" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label id="lblSteps">Langkah Pembuatan (pisahkan dengan enter)</label>
+                    <textarea id="newSteps" rows="3" placeholder="Siapkan gelas saji yang bersih.&#10;Campurkan semua bahan dan aduk rata.&#10;Sajikan selagi dingin!" required></textarea>
+                </div>
+                <button type="submit" class="btn" id="submitRecipeBtn">Simpan ke Katalog ✨</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Notifikasi Toast -->
+    <div class="toast" id="toastMsg">Pesan notifikasi</div>
+
+    <footer>
+        <p id="footerText">Dibuat dengan penuh cinta & taburan gula 🤍 © 2026 Petite Rosé Pâtisserie</p>
+    </footer>
+
+    <script>
+        // Kamus Teks Antarmuka (Indonesia & English)
+        const uiText = {
+            id: {
+                sidebarBtn: "🎀 Nama Kelompok",
+                sidebarTitle: "🎀 Nama Kelompok",
+                courseInfo: "<strong>💻 Informasi Proyek</strong>Tugas Mata Kuliah: <b>Pemrograman Web</b><br>Tema: Katalog Resep Dessert Interaktif (HTML5, CSS3 & Vanilla JavaScript)",
+                headerSubtitle: "✨ Koleksi resep dessert manis, lembut & aesthetic ✨",
+                searchPlaceholder: "Cari resep dessert manis...",
+                addRecipeBtn: "+ Tambah Resep ✨",
+                catAll: "✨ Semua Menu",
+                catDrink: "🥤 Minuman",
+                catCake: "🥞 Kue & Pastry",
+                catNoBake: "🍨 Tanpa Masak",
+                catFav: "🩷 Favoritku",
+                mainIngCard: "Bahan Utama:",
+                viewRecipeBtn: "Lihat Resep Lengkap ✨",
+                emptyTitle: "🌸 Yah, resep yang dicari belum ketemu...",
+                emptyDesc: "Coba kata kunci lain atau klik tombol \"Semua Menu\" di atas ya!",
+                cuteNote: "🌷 Klik salah satu kartu menu untuk membuka halaman resep lengkap, checklist bahan, timer masak & kalkulator porsi! 🍰🤍",
+                backBtn: "← Kembali ke Daftar Menu",
+                copyBtn: "📋 Salin Bahan",
+                printBtn: "🖨️ Cetak / PDF",
+                detailIngHeading: "🥣 Bahan-Bahan",
+                checkHint: "✨ Klik bahan di bawah untuk mencentang yang sudah siap:",
+                detailStepHeading: "👩‍🍳 Cara Membuat",
+                tipPrefix: "💡 <strong>Tips Anti-Gagal:</strong> ",
+                tBtn2: "2 Mnt",
+                tBtn10: "10 Mnt",
+                tBtn15: "15 Mnt",
+                timerDone: "⏰ Waktu Habis! ✨",
+                toastTimerDone: "⏰ Ting! Waktu memasak sudah selesai!",
+                toastCopied: "📋 Daftar bahan berhasil disalin!",
+                toastFavAdded: "🩷 Ditambahkan ke Favoritku!",
+                toastAdded: "🍰 Resep baru berhasil ditambahkan!",
+                toastDeleted: "🗑️ Resep buatanmu telah dihapus.",
+                modalTitle: "🍰 Tambah Resep Baru",
+                lblName: "Nama Menu Dessert",
+                newTitlePh: "Contoh: Pink Matcha Latte 🍵",
+                lblCat: "Kategori",
+                optDrink: "🥤 Minuman",
+                optCake: "🥞 Kue & Pastry",
+                optNoBake: "🍨 Tanpa Masak",
+                lblImg: "Pilih Foto Aesthetic",
+                lblDesc: "Deskripsi Singkat",
+                newDescPh: "Deskripsi singkat tentang menu ini...",
+                lblIng: "Daftar Bahan (pisahkan dengan enter)",
+                newIngPh: "200 ml susu cair\n2 sdm sirup stroberi\nEs batu secukupnya",
+                lblSteps: "Langkah Pembuatan (pisahkan dengan enter)",
+                newStepsPh: "Siapkan gelas saji yang bersih.\nCampurkan semua bahan dan aduk rata.\nSajikan selagi dingin!",
+                submitRecipeBtn: "Simpan ke Katalog ✨",
+                footerText: "Dibuat dengan penuh cinta & taburan gula 🤍 © 2026 Petite Rosé Pâtisserie"
+            },
+            en: {
+                sidebarBtn: "🎀 Group Members",
+                sidebarTitle: "🎀 Group Members",
+                courseInfo: "<strong>💻 Project Information</strong>Course: <b>Web Programming</b><br>Topic: Interactive Dessert Recipe Catalog (HTML5, CSS3 & Vanilla JavaScript)",
+                headerSubtitle: "✨ Sweet, soft & aesthetic dessert recipe collection ✨",
+                searchPlaceholder: "Search sweet dessert recipes...",
+                addRecipeBtn: "+ Add Recipe ✨",
+                catAll: "✨ All Menu",
+                catDrink: "🥤 Drinks",
+                catCake: "🥞 Cakes & Pastry",
+                catNoBake: "🍨 No-Bake",
+                catFav: "🩷 Favorites",
+                mainIngCard: "Main Ingredients:",
+                viewRecipeBtn: "View Full Recipe ✨",
+                emptyTitle: "🌸 Oops, no matching recipes found...",
+                emptyDesc: "Try another keyword or click the \"All Menu\" button above!",
+                cuteNote: "🌷 Click any menu card to open the full recipe page, ingredient checklist, cooking timer & portion calculator! 🍰🤍",
+                backBtn: "← Back to Menu List",
+                copyBtn: "📋 Copy Ingredients",
+                printBtn: "🖨️ Print / PDF",
+                detailIngHeading: "🥣 Ingredients",
+                checkHint: "✨ Click the ingredients below to check them off:",
+                detailStepHeading: "👩‍🍳 Instructions",
+                tipPrefix: "💡 <strong>Chef's Tip:</strong> ",
+                tBtn2: "2 Min",
+                tBtn10: "10 Min",
+                tBtn15: "15 Min",
+                timerDone: "⏰ Time's Up! ✨",
+                toastTimerDone: "⏰ Ding! Your cooking timer is up!",
+                toastCopied: "📋 Ingredient list copied to clipboard!",
+                toastFavAdded: "🩷 Added to Favorites!",
+                toastAdded: "🍰 New recipe added to catalog!",
+                toastDeleted: "🗑️ Your custom recipe has been deleted.",
+                modalTitle: "🍰 Add New Recipe",
+                lblName: "Dessert Menu Name",
+                newTitlePh: "e.g., Pink Matcha Latte 🍵",
+                lblCat: "Category",
+                optDrink: "🥤 Drinks",
+                optCake: "🥞 Cakes & Pastry",
+                optNoBake: "🍨 No-Bake",
+                lblImg: "Choose Aesthetic Photo",
+                lblDesc: "Short Description",
+                newDescPh: "Short description about this dessert...",
+                lblIng: "Ingredients List (separate with enter)",
+                newIngPh: "200 ml fresh milk\n2 tbsp strawberry syrup\nIce cubes as needed",
+                lblSteps: "Preparation Steps (separate with enter)",
+                newStepsPh: "Prepare a clean serving glass.\nMix all ingredients and stir well.\nServe chilled!",
+                submitRecipeBtn: "Save to Catalog ✨",
+                footerText: "Made with love & a sprinkle of sugar 🤍 © 2026 Petite Rosé Pâtisserie"
+            }
+        };
+
+        // Fallback Gambar Otomatis
+        function gambarFallback(imgElement) {
+            imgElement.onerror = null;
+            imgElement.src = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(`
+                <svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400">
+                    <rect width="600" height="400" fill="#faf2f1"/>
+                    <circle cx="300" cy="180" r="65" fill="#edd1d1"/>
+                    <text x="300" y="195" font-size="48" text-anchor="middle">🧁</text>
+                    <text x="300" y="280" font-family="sans-serif" font-size="20" font-weight="bold" fill="#a6636b" text-anchor="middle">Petite Rosé Pâtisserie</text>
+                </svg>
+            `);
+        }
+
+        // Database Resep Bawaan (Bilingual ID & EN)
+        const resepBawaan = {
+            boba: {
+                id: "boba",
+                kategori: "minuman",
+                stiker: "🎀",
+                gambar: "https://images.unsplash.com/photo-1553530666-ba11a7da3888?auto=format&fit=crop&w=800&q=80",
+                kalori: "🔥 ±260 kkal",
+                biaya: "💰 ±Rp 15.000",
+                porsiDasar: 1,
+                idData: {
+                    judul: "Strawberry Milk Boba 🍓",
+                    deskripsi: "Perpaduan selai stroberi homemade yang segar dengan susu creamy dan boba kenyal manis ala kafe Korea.",
+                    waktu: "⏱️ 15 Menit",
+                    satuanPorsi: "Gelas Besar",
+                    bahan: [
+                        { jumlah: 6, satuan: "buah", nama: "stroberi segar (cuci bersih, buang daunnya)" },
+                        { jumlah: 2, satuan: "sdm", nama: "gula pasir (bisa diganti madu)" },
+                        { jumlah: 1, satuan: "sdt", nama: "air perasan lemon agar warna tetap cerah" },
+                        { jumlah: 200, satuan: "ml", nama: "susu cair full cream dingin" },
+                        { jumlah: 4, satuan: "sdm", nama: "tapioca pearl (boba) matang" },
+                        { jumlah: 1, satuan: "sdm", nama: "sirup gula aren / madu untuk merendam boba" },
+                        { jumlah: 0, satuan: "", nama: "Es batu secukupnya" }
+                    ],
+                    langkah: [
+                        "Potong kecil-kecil 4 buah stroberi lalu haluskan kasar menggunakan garpu. Sisakan 2 buah stroberi untuk potongan segar.",
+                        "Masak stroberi halus bersama gula pasir dan air lemon di atas teflon dengan api kecil sambil diaduk hingga mengental seperti selai. Dinginkan.",
+                        "Rendam boba matang dengan madu atau sirup gula aren agar rasanya manis meresap dan tidak saling menempel.",
+                        "Siapkan gelas bening, oleskan selai stroberi secara acak di bagian dalam dinding gelas untuk menciptakan motif cantik.",
+                        "Masukkan boba di dasar gelas, tambahkan potongan stroberi segar dan es batu hingga penuh, lalu tuang susu cair dingin perlahan. Siap disajikan!"
+                    ],
+                    tips: "Gunakan gelas bening tinggi dan aduk perlahan sebelum diminum agar rasa selai stroberi dan susunya menyatu sempurna."
+                },
+                enData: {
+                    judul: "Strawberry Milk Boba 🍓",
+                    deskripsi: "A refreshing blend of homemade strawberry jam, creamy cold milk, and chewy brown sugar boba Korean café style.",
+                    waktu: "⏱️ 15 Mins",
+                    satuanPorsi: "Large Glass",
+                    bahan: [
+                        { jumlah: 6, satuan: "pcs", nama: "fresh strawberries (washed & hulled)" },
+                        { jumlah: 2, satuan: "tbsp", nama: "granulated sugar (or honey)" },
+                        { jumlah: 1, satuan: "tsp", nama: "lemon juice to keep the pink color bright" },
+                        { jumlah: 200, satuan: "ml", nama: "cold full cream milk" },
+                        { jumlah: 4, satuan: "tbsp", nama: "cooked tapioca pearls (boba)" },
+                        { jumlah: 1, satuan: "tbsp", nama: "brown sugar syrup or honey for soaking boba" },
+                        { jumlah: 0, satuan: "", nama: "Ice cubes as needed" }
+                    ],
+                    langkah: [
+                        "Finely chop 4 strawberries and mash them roughly with a fork. Set aside 2 strawberries for fresh diced toppings.",
+                        "Cook the mashed strawberries with sugar and lemon juice over low heat, stirring until thickened like jam. Let cool.",
+                        "Soak the cooked boba in honey or brown sugar syrup so they absorb sweetness and don't stick together.",
+                        "Take a clear glass and smear the strawberry jam randomly along the inner walls to create an aesthetic swirl pattern.",
+                        "Add boba at the bottom, top with fresh diced strawberries and ice cubes, then slowly pour in the cold milk. Ready to serve!"
+                    ],
+                    tips: "Use a tall clear glass and stir gently before drinking so the strawberry jam and creamy milk blend harmoniously."
+                }
+            },
+            pancake: {
+                id: "pancake",
+                kategori: "kue",
+                stiker: "🌸",
+                gambar: "https://images.unsplash.com/photo-1528207776546-365bb710ee93?auto=format&fit=crop&w=800&q=80",
+                kalori: "🔥 ±310 kkal",
+                biaya: "💰 ±Rp 18.000",
+                porsiDasar: 4,
+                idData: {
+                    judul: "Pink Fluffy Pancake 🥞",
+                    deskripsi: "Pancake lembut, empuk, dan beraroma vanila dengan warna pink pastel cantik yang cocok untuk sarapan manis.",
+                    waktu: "⏱️ 25 Menit",
+                    satuanPorsi: "Keping",
+                    bahan: [
+                        { jumlah: 100, satuan: "gr", nama: "tepung terigu protein sedang" },
+                        { jumlah: 1, satuan: "sdt", nama: "baking powder" },
+                        { jumlah: 2, satuan: "sdm", nama: "gula pasir halus" },
+                        { jumlah: 1, satuan: "butir", nama: "telur ukuran sedang" },
+                        { jumlah: 100, satuan: "ml", nama: "susu cair full cream" },
+                        { jumlah: 1, satuan: "sdm", nama: "mentega tawar (lelehkan)" },
+                        { jumlah: 2, satuan: "tetes", nama: "pewarna makanan pink pastel" },
+                        { jumlah: 0, satuan: "", nama: "Whipped cream, stroberi & meses untuk topping" }
+                    ],
+                    langkah: [
+                        "Ayak tepung terigu dan baking powder ke dalam mangkuk agar adonan tidak bergerindil, lalu campurkan gula pasir dan sejumput garam.",
+                        "Di wadah terpisah, kocok lepas telur bersama susu cair dan sedikit vanila hingga tercampur rata.",
+                        "Tuang campuran bahan cair ke dalam mangkuk tepung, aduk perlahan menggunakan whisk hingga halus (jangan mengaduk terlalu lama).",
+                        "Masukkan mentega leleh dan pewarna pink pastel, aduk lipat hingga warna merah muda merata cantik.",
+                        "Panaskan teflon anti lengket dengan api paling kecil. Tuang 1 sendok sayur adonan, tutup teflon selama 2 menit hingga muncul gelembung kecil di permukaan, lalu balik dan masak 1 menit lagi.",
+                        "Susun pancake di atas piring, beri semprotan whipped cream, potongan stroberi, dan taburan meses."
+                    ],
+                    tips: "Pastikan api kompor benar-benar kecil saat memanggang agar permukaan pancake mulus berwarna pink cerah dan tidak gosong kecokelatan."
+                },
+                enData: {
+                    judul: "Pink Fluffy Pancake 🥞",
+                    deskripsi: "Soft, airy, vanilla-scented pancakes in a lovely pastel pink hue—perfect for a sweet aesthetic breakfast.",
+                    waktu: "⏱️ 25 Mins",
+                    satuanPorsi: "Pieces",
+                    bahan: [
+                        { jumlah: 100, satuan: "g", nama: "all-purpose flour" },
+                        { jumlah: 1, satuan: "tsp", nama: "baking powder" },
+                        { jumlah: 2, satuan: "tbsp", nama: "fine granulated sugar" },
+                        { jumlah: 1, satuan: "pc", nama: "medium egg" },
+                        { jumlah: 100, satuan: "ml", nama: "full cream milk" },
+                        { jumlah: 1, satuan: "tbsp", nama: "unsalted butter (melted)" },
+                        { jumlah: 2, satuan: "drops", nama: "pastel pink food coloring" },
+                        { jumlah: 0, satuan: "", nama: "Whipped cream, strawberries & sprinkles for topping" }
+                    ],
+                    langkah: [
+                        "Sift the flour and baking powder into a bowl to prevent lumps, then mix in the sugar and a pinch of salt.",
+                        "In a separate bowl, lightly whisk the egg with milk and a splash of vanilla extract until combined.",
+                        "Pour the wet mixture into the flour bowl and gently whisk until smooth (avoid overmixing).",
+                        "Fold in the melted butter and pastel pink food coloring until evenly tinted.",
+                        "Heat a non-stick pan over the lowest heat. Pour 1 ladle of batter, cover with a lid for 2 minutes until small bubbles appear, flip, and cook for 1 more minute.",
+                        "Stack the pancakes on a plate, pipe whipped cream on top, and garnish with sliced strawberries and sprinkles."
+                    ],
+                    tips: "Keep the stove on its lowest heat setting so the pancakes stay smooth pastel pink without browning."
+                }
+            },
+            parfait: {
+                id: "parfait",
+                kategori: "tanpa-masak",
+                stiker: "🧸",
+                gambar: "https://images.unsplash.com/photo-1488477181946-6428a0291777?auto=format&fit=crop&w=800&q=80",
+                kalori: "🔥 ±210 kkal",
+                biaya: "💰 ±Rp 20.000",
+                porsiDasar: 1,
+                idData: {
+                    judul: "Berry Yogurt Parfait 🍨",
+                    deskripsi: "Dessert sehat berlapis-lapis yang menyegarkan dengan perpaduan yogurt creamy, renyahnya granola madu, dan manis asam buah beri.",
+                    waktu: "⏱️ 10 Menit",
+                    satuanPorsi: "Gelas",
+                    bahan: [
+                        { jumlah: 150, satuan: "gr", nama: "Greek yogurt rasa stroberi atau plain" },
+                        { jumlah: 50, satuan: "gr", nama: "granola madu panggang" },
+                        { jumlah: 5, satuan: "buah", nama: "stroberi segar (iris tipis)" },
+                        { jumlah: 5, satuan: "buah", nama: "raspberry atau blueberry segar" },
+                        { jumlah: 1, satuan: "sdm", nama: "madu murni" },
+                        { jumlah: 1, satuan: "sdt", nama: "chia seeds (biji chia)" }
+                    ],
+                    langkah: [
+                        "Cuci bersih semua buah beri, keringkan dengan tisu dapur, lalu iris tipis buah stroberi.",
+                        "Siapkan gelas saji bening berukuran sedang. Tuang 2 sendok makan yogurt sebagai lapisan pertama di dasar gelas.",
+                        "Tambahkan lapisan granola madu secara merata di atas yogurt untuk memberikan tekstur renyah.",
+                        "Tempelkan irisan stroberi di pinggir dalam gelas agar lapisan terlihat estetik dari luar, lalu tambahkan potongan buah beri di tengahnya.",
+                        "Ulangi urutan lapisan (yogurt, granola, buah beri) hingga gelas penuh.",
+                        "Beri topping buah beri utuh di bagian paling atas, siram sedikit madu, dan taburi chia seeds."
+                    ],
+                    tips: "Sajikan dan santap segera setelah disusun agar tekstur granola tetap renyah dan tidak lembek terkena yogurt."
+                },
+                enData: {
+                    judul: "Berry Yogurt Parfait 🍨",
+                    deskripsi: "A refreshing layered healthy dessert combining creamy yogurt, crunchy honey granola, and sweet-tart berries.",
+                    waktu: "⏱️ 10 Mins",
+                    satuanPorsi: "Glass",
+                    bahan: [
+                        { jumlah: 150, satuan: "g", nama: "strawberry or plain Greek yogurt" },
+                        { jumlah: 50, satuan: "g", nama: "toasted honey granola" },
+                        { jumlah: 5, satuan: "pcs", nama: "fresh strawberries (thinly sliced)" },
+                        { jumlah: 5, satuan: "pcs", nama: "fresh raspberries or blueberries" },
+                        { jumlah: 1, satuan: "tbsp", nama: "pure honey" },
+                        { jumlah: 1, satuan: "tsp", nama: "chia seeds" }
+                    ],
+                    langkah: [
+                        "Wash all berries thoroughly, pat dry with a paper towel, and thinly slice the strawberries.",
+                        "Prepare a medium clear glass. Spoon 2 tablespoons of yogurt as the base layer.",
+                        "Add an even layer of honey granola over the yogurt for crunch.",
+                        "Press strawberry slices against the inner glass wall for an aesthetic look, then add berries in the center.",
+                        "Repeat the layers (yogurt, granola, berries) until the glass is full.",
+                        "Top with whole berries, drizzle with honey, and sprinkle chia seeds."
+                    ],
+                    tips: "Serve and enjoy immediately after assembling so the granola stays crunchy."
+                }
+            },
+            lychee: {
+                id: "lychee",
+                kategori: "minuman",
+                stiker: "🌷",
+                gambar: "https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=800&q=80",
+                kalori: "🔥 ±140 kkal",
+                biaya: "💰 ±Rp 12.000",
+                porsiDasar: 1,
+                idData: {
+                    judul: "Rose Lychee Sparkler 🌷",
+                    deskripsi: "Minuman mocktail soda mawar berwarna pink lembut dengan manisnya buah leci dan aroma segar daun mint.",
+                    waktu: "⏱️ 8 Menit",
+                    satuanPorsi: "Gelas",
+                    bahan: [
+                        { jumlah: 3, satuan: "sdm", nama: "sirup mawar (rose syrup / cocopandan)" },
+                        { jumlah: 5, satuan: "buah", nama: "leci kaleng beserta 3 sdm air lecinya" },
+                        { jumlah: 200, satuan: "ml", nama: "air soda tawar dingin" },
+                        { jumlah: 2, satuan: "iris", nama: "lemon segar" },
+                        { jumlah: 0, satuan: "", nama: "Es batu & daun mint secukupnya" }
+                    ],
+                    langkah: [
+                        "Siapkan gelas saji estetik, tuang sirup mawar dan air leci ke bagian dasar gelas.",
+                        "Masukkan buah leci utuh dan irisan lemon segar ke dalam gelas.",
+                        "Isi gelas dengan es batu hingga hampir penuh.",
+                        "Tuang air soda tawar dingin secara perlahan agar menciptakan efek gradasi warna pink yang cantik.",
+                        "Hias bagian atasnya dengan pucuk daun mint segar dan sajikan segera selagi bersoda."
+                    ],
+                    tips: "Gunakan air soda yang benar-benar dingin dari kulkas agar buih sodanya tahan lebih lama dan terasa lebih menyegarkan."
+                },
+                enData: {
+                    judul: "Rose Lychee Sparkler 🌷",
+                    deskripsi: "A soft pink rose sparkling mocktail infused with sweet lychee fruit and fresh garden mint leaves.",
+                    waktu: "⏱️ 8 Mins",
+                    satuanPorsi: "Glass",
+                    bahan: [
+                        { jumlah: 3, satuan: "tbsp", nama: "rose syrup" },
+                        { jumlah: 5, satuan: "pcs", nama: "canned lychees with 3 tbsp lychee syrup" },
+                        { jumlah: 200, satuan: "ml", nama: "chilled plain sparkling soda water" },
+                        { jumlah: 2, satuan: "slices", nama: "fresh lemon" },
+                        { jumlah: 0, satuan: "", nama: "Ice cubes & fresh mint leaves" }
+                    ],
+                    langkah: [
+                        "Pour the rose syrup and lychee syrup into the bottom of an aesthetic serving glass.",
+                        "Add the whole lychees and fresh lemon slices into the glass.",
+                        "Fill the glass almost to the top with ice cubes.",
+                        "Slowly pour in the chilled sparkling soda water to create a pretty pink gradient.",
+                        "Garnish with a sprig of fresh mint and serve immediately while fizzy."
+                    ],
+                    tips: "Use well-chilled soda water straight from the fridge so the fizz lasts longer."
+                }
+            },
+            crepe: {
+                id: "crepe",
+                kategori: "kue",
+                stiker: "🍰",
+                gambar: "https://images.unsplash.com/photo-1519676867240-f03562e64548?auto=format&fit=crop&w=800&q=80",
+                kalori: "🔥 ±290 kkal",
+                biaya: "💰 ±Rp 22.000",
+                porsiDasar: 3,
+                idData: {
+                    judul: "Strawberry Crepe Roll 🍰",
+                    deskripsi: "Kulit dadar tipis lembut berwarna pink pastel yang digulung bersama whipped cream vanila dan potongan stroberi segar.",
+                    waktu: "⏱️ 30 Menit",
+                    satuanPorsi: "Gulungan",
+                    bahan: [
+                        { jumlah: 80, satuan: "gr", nama: "tepung terigu protein sedang" },
+                        { jumlah: 1, satuan: "butir", nama: "telur ayam" },
+                        { jumlah: 200, satuan: "ml", nama: "susu cair full cream" },
+                        { jumlah: 1, satuan: "sdm", nama: "gula halus & 1 sdm mentega leleh" },
+                        { jumlah: 2, satuan: "tetes", nama: "pewarna makanan pink pastel" },
+                        { jumlah: 100, satuan: "gr", nama: "whipped cream kocok kaku" },
+                        { jumlah: 6, satuan: "buah", nama: "stroberi segar (potong dadu)" }
+                    ],
+                    langkah: [
+                        "Campur tepung terigu, gula halus, telur, dan susu cair sedikit demi sedikit sambil diaduk hingga adonan licin tanpa gumpalan.",
+                        "Masukkan mentega leleh dan pewarna pink pastel, aduk rata lalu saring adonan agar hasilnya mulus.",
+                        "Panaskan teflon anti lengket diameter 20 cm dengan api kecil. Tuang 1 sendok sayur adonan, putar teflon hingga tipis merata, masak hingga pinggirannya kering lalu angkat (tidak perlu dibalik).",
+                        "Setelah kulit crepe dingin, susun 2 lembar kulit crepe memanjang saling bertumpuk sedikit di bagian tengah.",
+                        "Oleskan whipped cream di atasnya, tata potongan stroberi segar, lipat sisi kanan-kirinya lalu gulung perlahan hingga padat.",
+                        "Simpan di kulkas selama 15 menit sebelum dipotong agar bentuk gulungannya rapi cantik."
+                    ],
+                    tips: "Pastikan kulit crepe sudah benar-benar dingin sebelum diberi olesan whipped cream agar krimnya tidak meleleh."
+                },
+                enData: {
+                    judul: "Strawberry Crepe Roll 🍰",
+                    deskripsi: "Delicate pastel pink crepes rolled with fluffy vanilla whipped cream and fresh diced strawberries.",
+                    waktu: "⏱️ 30 Mins",
+                    satuanPorsi: "Rolls",
+                    bahan: [
+                        { jumlah: 80, satuan: "g", nama: "all-purpose flour" },
+                        { jumlah: 1, satuan: "pc", nama: "egg" },
+                        { jumlah: 200, satuan: "ml", nama: "full cream milk" },
+                        { jumlah: 1, satuan: "tbsp", nama: "powdered sugar & 1 tbsp melted butter" },
+                        { jumlah: 2, satuan: "drops", nama: "pastel pink food coloring" },
+                        { jumlah: 100, satuan: "g", nama: "stiffly whipped cream" },
+                        { jumlah: 6, satuan: "pcs", nama: "fresh strawberries (diced)" }
+                    ],
+                    langkah: [
+                        "Whisk flour, powdered sugar, egg, and milk gradually until smooth and lump-free.",
+                        "Stir in melted butter and pink food coloring, then strain the batter for an extra silky crepe.",
+                        "Heat a 20 cm non-stick pan over low heat. Pour 1 ladle of batter, swirl thinly, cook until edges dry, and lift out (no need to flip).",
+                        "Once cooled, overlap 2 crepe sheets slightly lengthwise.",
+                        "Spread whipped cream down the center, scatter diced strawberries, fold in the sides, and roll tightly.",
+                        "Chill in the fridge for 15 minutes before slicing for clean, neat spirals."
+                    ],
+                    tips: "Make sure the crepe sheets are completely cool before spreading whipped cream so it doesn't melt."
+                }
+            },
+            truffle: {
+                id: "truffle",
+                kategori: "tanpa-masak",
+                stiker: "🩰",
+                gambar: "https://images.unsplash.com/photo-1548365328-8c6db3220e4c?auto=format&fit=crop&w=800&q=80",
+                kalori: "🔥 ±180 kkal",
+                biaya: "💰 ±Rp 25.000",
+                porsiDasar: 10,
+                idData: {
+                    judul: "Pink Velvet Oreo Truffles 🩰",
+                    deskripsi: "Camilan bola-bola cokelat lembut lumer di mulut berbalut cokelat putih pink pastel tanpa perlu dipanggang.",
+                    waktu: "⏱️ 20 Menit",
+                    satuanPorsi: "Bola",
+                    bahan: [
+                        { jumlah: 1, satuan: "bungkus", nama: "biskuit Oreo (133 gr, haluskan)" },
+                        { jumlah: 75, satuan: "gr", nama: "cream cheese suhu ruang" },
+                        { jumlah: 150, satuan: "gr", nama: "cokelat batang putih (white chocolate)" },
+                        { jumlah: 2, satuan: "tetes", nama: "pewarna makanan merah/pink khusus cokelat" },
+                        { jumlah: 0, satuan: "", nama: "Sprinkle mutiara / remahan biskuit untuk hiasan" }
+                    ],
+                    langkah: [
+                        "Hancurkan seluruh biskuit Oreo (beserta krimnya) menggunakan blender atau ulekan hingga menjadi bubuk halus.",
+                        "Campurkan bubuk Oreo dengan cream cheese suhu ruang, uleni menggunakan spatula atau tangan bersih hingga menjadi adonan yang bisa dipulung.",
+                        "Bentuk adonan menjadi bola-bola kecil seukuran gigitan, tata di atas piring berlapis kertas roti, lalu simpan di freezer selama 15 menit agar mengeras.",
+                        "Tim cokelat batang putih hingga meleleh sempurna, tambahkan pewarna pink dan aduk rata.",
+                        "Celupkan bola-bola Oreo dingin ke dalam lelehan cokelat pink menggunakan garpu, tiriskan, lalu beri taburan sprinkle sebelum cokelat mengeras."
+                    ],
+                    tips: "Jika lelehan cokelat putih terlalu kental saat diberi pewarna, tambahkan 1/2 sendok teh minyak sayur atau mentega putih agar teksturnya kembali licin."
+                },
+                enData: {
+                    judul: "Pink Velvet Oreo Truffles 🩰",
+                    deskripsi: "Melt-in-your-mouth no-bake chocolate truffles coated in pastel pink white chocolate.",
+                    waktu: "⏱️ 20 Mins",
+                    satuanPorsi: "Balls",
+                    bahan: [
+                        { jumlah: 1, satuan: "pack", nama: "Oreo cookies (133 g, finely crushed)" },
+                        { jumlah: 75, satuan: "g", nama: "room-temperature cream cheese" },
+                        { jumlah: 150, satuan: "g", nama: "white chocolate bar" },
+                        { jumlah: 2, satuan: "drops", nama: "oil-based pink food coloring" },
+                        { jumlah: 0, satuan: "", nama: "Pearl sprinkles or cookie crumbs for garnish" }
+                    ],
+                    langkah: [
+                        "Crush the whole Oreo cookies (including the cream filling) into fine crumbs.",
+                        "Mix the Oreo crumbs with room-temperature cream cheese until a smooth, rollable dough forms.",
+                        "Roll into bite-sized balls, place on a parchment-lined plate, and freeze for 15 minutes until firm.",
+                        "Melt the white chocolate over a double boiler and stir in the pink coloring.",
+                        "Dip the chilled Oreo balls into the melted pink chocolate using a fork, drain excess, and top with sprinkles before the coating sets."
+                    ],
+                    tips: "If the melted white chocolate thickens after coloring, stir in 1/2 tsp vegetable oil to make it silky smooth again."
+                }
+            }
+        };
+
+        // State Aplikasi
+        let currentLang = localStorage.getItem('petiterose_lang') || 'id';
+        let customResep = JSON.parse(localStorage.getItem('petiterose_custom_resep')) || {};
+        let semuaResep = { ...resepBawaan, ...customResep };
+        let daftarFavorit = JSON.parse(localStorage.getItem('petiterose_favorit')) || [];
+
+        let resepAktifId = null;
+        let porsiAktif = 1;
+        let kategoriAktif = 'semua';
+        let timerInterval = null;
+
+        // Ambil data resep sesuai bahasa aktif (mendukung resep bawaan & custom)
+        function getRecipeContent(resep) {
+            if (resep.idData && resep.enData) {
+                return currentLang === 'en' ? resep.enData : resep.idData;
+            }
+            return resep; // Untuk resep buatan sendiri (custom)
+        }
+
+        // Cek Tema Dark Pink saat pertama dibuka
+        if (localStorage.getItem('petiterose_dark') === 'true') {
+            document.body.classList.add('dark-pink');
+            document.getElementById('themeBtn').innerText = '☀️ Light Pink';
+        }
+
+        // Terapkan bahasa awal & render katalog
+        applyLanguageUI();
+        renderGridResep();
+
+        // ================= SWITCH BAHASA (ID <-> EN) =================
+        function toggleLanguage() {
+            currentLang = currentLang === 'id' ? 'en' : 'id';
+            localStorage.setItem('petiterose_lang', currentLang);
+            document.documentElement.lang = currentLang;
+            applyLanguageUI();
+            renderGridResep();
+
+            // Jika sedang membuka halaman detail resep, perbarui isinya juga
+            if (document.getElementById('detailPage').style.display === 'block' && resepAktifId) {
+                bukaHalamanResep(resepAktifId, false);
+            }
+        }
+
+        function applyLanguageUI() {
+            const t = uiText[currentLang];
+            document.getElementById('langBtn').innerText = currentLang === 'id' ? '🇬🇧 EN' : '🇮🇩 ID';
+            document.getElementById('sidebarBtn').innerText = t.sidebarBtn;
+            document.getElementById('sidebarTitle').innerText = t.sidebarTitle;
+            document.getElementById('courseInfoBox').innerHTML = t.courseInfo;
+            document.getElementById('headerSubtitle').innerText = t.headerSubtitle;
+            document.getElementById('searchInput').placeholder = t.searchPlaceholder;
+            document.getElementById('addRecipeBtn').innerText = t.addRecipeBtn;
+            document.getElementById('catAll').innerText = t.catAll;
+            document.getElementById('catDrink').innerText = t.catDrink;
+            document.getElementById('catCake').innerText = t.catCake;
+            document.getElementById('catNoBake').innerText = t.catNoBake;
+            document.getElementById('catFav').innerText = t.catFav;
+            document.getElementById('emptyTitle').innerText = t.emptyTitle;
+            document.getElementById('emptyDesc').innerText = t.emptyDesc;
+            document.getElementById('cuteNote').innerText = t.cuteNote;
+            document.getElementById('backBtn').innerText = t.backBtn;
+            document.getElementById('copyBtn').innerText = t.copyBtn;
+            document.getElementById('printBtn').innerText = t.printBtn;
+            document.getElementById('detailIngHeading').innerText = t.detailIngHeading;
+            document.getElementById('checkHint').innerText = t.checkHint;
+            document.getElementById('detailStepHeading').innerText = t.detailStepHeading;
+            document.getElementById('tBtn2').innerText = t.tBtn2;
+            document.getElementById('tBtn10').innerText = t.tBtn10;
+            document.getElementById('tBtn15').innerText = t.tBtn15;
+
+            // Modal Form
+            document.getElementById('modalTitle').innerText = t.modalTitle;
+            document.getElementById('lblName').innerText = t.lblName;
+            document.getElementById('newTitle').placeholder = t.newTitlePh;
+            document.getElementById('lblCat').innerText = t.lblCat;
+            document.getElementById('optDrink').innerText = t.optDrink;
+            document.getElementById('optCake').innerText = t.optCake;
+            document.getElementById('optNoBake').innerText = t.optNoBake;
+            document.getElementById('lblImg').innerText = t.lblImg;
+            document.getElementById('lblDesc').innerText = t.lblDesc;
+            document.getElementById('newDesc').placeholder = t.newDescPh;
+            document.getElementById('lblIng').innerText = t.lblIng;
+            document.getElementById('newIngredients').placeholder = t.newIngPh;
+            document.getElementById('lblSteps').innerText = t.lblSteps;
+            document.getElementById('newSteps').placeholder = t.newStepsPh;
+            document.getElementById('submitRecipeBtn').innerText = t.submitRecipeBtn;
+            document.getElementById('footerText').innerText = t.footerText;
+        }
+
+        function renderGridResep() {
+            const grid = document.getElementById('recipeGrid');
+            const t = uiText[currentLang];
+            grid.innerHTML = '';
+
+            Object.values(semuaResep).forEach(resep => {
+                const content = getRecipeContent(resep);
+                const isFav = daftarFavorit.includes(resep.id);
+                const isCustom = resep.id.startsWith('custom_');
+                const ringkasanBahan = content.bahan.slice(0, 4).map(b => {
+                    const teks = b.jumlah > 0 ? `${b.jumlah} ${b.satuan} ${b.nama}` : b.nama;
+                    return `<li>${teks}</li>`;
+                }).join('');
+
+                const tombolHapus = isCustom
+                    ? `<button class="delete-btn" onclick="event.stopPropagation(); hapusResepCustom('${resep.id}')">🗑️</button>`
+                    : '';
+
+                const card = document.createElement('article');
+                card.className = 'card';
+                card.setAttribute('data-id', resep.id);
+                card.setAttribute('data-category', resep.kategori);
+                card.onclick = () => bukaHalamanResep(resep.id);
+
+                card.innerHTML = `
+                    <span class="ribbon-sticker">${resep.stiker || '🎀'}</span>
+                    <div class="menu-img-wrapper">
+                        <img src="${resep.gambar}" alt="${content.judul}" onerror="gambarFallback(this)">
+                    </div>
+                    <div class="top-row">
+                        <span class="badge">${content.waktu}</span>
+                        <div class="card-actions-mini">
+                            ${tombolHapus}
+                            <button class="love-btn" onclick="event.stopPropagation(); toggleLove('${resep.id}')">${isFav ? '🩷' : '🤍'}</button>
+                        </div>
+                    </div>
+                    <h2>${content.judul}</h2>
+                    <p class="desc">${content.deskripsi}</p>
+                    <div class="ingredients">
+                        <h3>${t.mainIngCard}</h3>
+                        <ul>${ringkasanBahan}</ul>
+                    </div>
+                    <button class="btn">${t.viewRecipeBtn}</button>
+                `;
+                grid.appendChild(card);
+            });
+            filterMenu();
+        }
+
+        // ================= TOAST NOTIFIKASI =================
+        function tampilkanToast(pesan) {
+            const toast = document.getElementById('toastMsg');
+            toast.innerText = pesan;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2600);
+        }
+
+        // ================= DARK PINK MODE =================
+        function toggleDarkPink() {
+            document.body.classList.toggle('dark-pink');
+            const isDark = document.body.classList.contains('dark-pink');
+            localStorage.setItem('petiterose_dark', isDark);
+            document.getElementById('themeBtn').innerText = isDark ? '☀️ Light Pink' : '🌙 Dark Pink';
+        }
+
+        // ================= PENCARIAN & FILTER =================
+        function pilihKategori(kategori, btnElement) {
+            kategoriAktif = kategori;
+            document.querySelectorAll('.cat-btn').forEach(btn => btn.classList.remove('active'));
+            btnElement.classList.add('active');
+            filterMenu();
+        }
+
+        function filterMenu() {
+            const kataKunci = document.getElementById('searchInput').value.toLowerCase();
+            const semuaKartu = document.querySelectorAll('#recipeGrid .card');
+            let jumlahTampil = 0;
+
+            semuaKartu.forEach(kartu => {
+                const teksKartu = kartu.innerText.toLowerCase();
+                const kategoriKartu = kartu.getAttribute('data-category');
+                const idKartu = kartu.getAttribute('data-id');
+
+                const cocokKata = teksKartu.includes(kataKunci);
+                let cocokKategori = false;
+
+                if (kategoriAktif === 'semua') {
+                    cocokKategori = true;
+                } else if (kategoriAktif === 'favorit') {
+                    cocokKategori = daftarFavorit.includes(idKartu);
+                } else {
+                    cocokKategori = (kategoriKartu === kategoriAktif);
+                }
+
+                if (cocokKata && cocokKategori) {
+                    kartu.style.display = 'flex';
+                    jumlahTampil++;
+                } else {
+                    kartu.style.display = 'none';
+                }
+            });
+
+            document.getElementById('emptyState').style.display = jumlahTampil === 0 ? 'block' : 'none';
+        }
+
+        // ================= HALAMAN DETAIL RESEP & PORSI =================
+        function bukaHalamanResep(idMenu, shouldScroll = true) {
+            resepAktifId = idMenu;
+            const resep = semuaResep[idMenu];
+            if (!resep) return;
+            const content = getRecipeContent(resep);
+            const t = uiText[currentLang];
+
+            if (shouldScroll) {
+                porsiAktif = 1;
+                resetTimer();
+                document.querySelectorAll('.portion-btn').forEach((btn, idx) => {
+                    btn.classList.toggle('active', idx === 0);
+                });
+            }
+
+            document.getElementById('detailImg').src = resep.gambar;
+            document.getElementById('detailImg').alt = content.judul;
+            document.getElementById('detailTitle').innerText = content.judul;
+            document.getElementById('detailDesc').innerText = content.deskripsi;
+            document.getElementById('detailTime').innerText = content.waktu;
+            document.getElementById('detailCalorie').innerText = resep.kalori || '🔥 ±200 kkal';
+            document.getElementById('detailCost').innerText = resep.biaya || '💰 ±Rp 15.000';
+
+            renderBahan(porsiAktif);
+
+            const listLangkah = document.getElementById('detailSteps');
+            listLangkah.innerHTML = '';
+            content.langkah.forEach((step, index) => {
+                const li = document.createElement('li');
+                li.innerHTML = `<span class="step-number">${index + 1}</span><span>${step}</span>`;
+                listLangkah.appendChild(li);
+            });
+
+            document.getElementById('detailTip').innerHTML = `${t.tipPrefix}${content.tips}`;
+
+            document.getElementById('homePage').style.display = 'none';
+            document.getElementById('detailPage').style.display = 'block';
+            if (shouldScroll) window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function ubahPorsi(pengali, btnElement) {
+            porsiAktif = pengali;
+            document.querySelectorAll('.portion-btn').forEach(btn => btn.classList.remove('active'));
+            btnElement.classList.add('active');
+            renderBahan(pengali);
+        }
+
+        function renderBahan(pengali) {
+            const resep = semuaResep[resepAktifId];
+            if (!resep) return;
+            const content = getRecipeContent(resep);
+
+            document.getElementById('detailPortion').innerText = `🍽️ ${resep.porsiDasar * pengali} ${content.satuanPorsi}`;
+
+            const listBahan = document.getElementById('detailIngredients');
+            listBahan.innerHTML = '';
+
+            content.bahan.forEach(item => {
+                const li = document.createElement('li');
+                const teksTakaran = item.jumlah > 0 ? `<strong>${item.jumlah * pengali} ${item.satuan}</strong> ${item.nama}` : item.nama;
+                li.innerHTML = `<span class="check-box-icon">⬜</span><span>${teksTakaran}</span>`;
+                
+                li.onclick = function() {
+                    li.classList.toggle('checked');
+                    const icon = li.querySelector('.check-box-icon');
+                    icon.innerText = li.classList.contains('checked') ? '✅' : '⬜';
+                };
+
+                listBahan.appendChild(li);
+            });
+        }
+
+        // ================= SALIN BAHAN KE CLIPBOARD =================
+        function salinBahan() {
+            const resep = semuaResep[resepAktifId];
+            if (!resep) return;
+            const content = getRecipeContent(resep);
+            const label = currentLang === 'id' ? 'Bahan' : 'Ingredients for';
+
+            let teksSalin = `🎀 ${label} ${content.judul} (${resep.porsiDasar * porsiAktif} ${content.satuanPorsi}):\n`;
+            content.bahan.forEach(item => {
+                const baris = item.jumlah > 0 ? `- ${item.jumlah * porsiAktif} ${item.satuan} ${item.nama}` : `- ${item.nama}`;
+                teksSalin += baris + '\n';
+            });
+
+            navigator.clipboard.writeText(teksSalin).then(() => {
+                tampilkanToast(uiText[currentLang].toastCopied);
+            });
+        }
+
+        // ================= KITCHEN TIMER MINI =================
+        function mulaiTimer(menit) {
+            resetTimer();
+            let sisaDetik = menit * 60;
+            updateTampilanTimer(sisaDetik);
+
+            timerInterval = setInterval(() => {
+                sisaDetik--;
+                updateTampilanTimer(sisaDetik);
+
+                if (sisaDetik <= 0) {
+                    clearInterval(timerInterval);
+                    document.getElementById('timerDisplay').innerText = uiText[currentLang].timerDone;
+                    tampilkanToast(uiText[currentLang].toastTimerDone);
+                }
+            }, 1000);
+        }
+
+        function updateTampilanTimer(detik) {
+            const m = String(Math.floor(detik / 60)).padStart(2, '0');
+            const s = String(detik % 60).padStart(2, '0');
+            document.getElementById('timerDisplay').innerText = `⏲️ Timer: ${m}:${s}`;
+        }
+
+        function resetTimer() {
+            if (timerInterval) clearInterval(timerInterval);
+            document.getElementById('timerDisplay').innerText = '⏲️ Timer: 00:00';
+        }
+
+        function kembaliKeMenu() {
+            resetTimer();
+            document.getElementById('detailPage').style.display = 'none';
+            document.getElementById('homePage').style.display = 'block';
+            filterMenu();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ================= TAMBAH & HAPUS RESEP BARU =================
+        function bukaModalTambah() {
+            document.getElementById('addModal').style.display = 'flex';
+        }
+
+        function tutupModalTambah() {
+            document.getElementById('addModal').style.display = 'none';
+        }
+
+        function simpanResepBaru(event) {
+            event.preventDefault();
+            const idBaru = 'custom_' + Date.now();
+            const judul = document.getElementById('newTitle').value;
+            const kategori = document.getElementById('newCategory').value;
+            const gambar = document.getElementById('newImage').value;
+            const deskripsi = document.getElementById('newDesc').value;
+
+            const daftarBahan = document.getElementById('newIngredients').value
+                .split('\n')
+                .filter(baris => baris.trim() !== '')
+                .map(baris => ({ jumlah: 0, satuan: '', nama: baris.trim() }));
+
+            const daftarLangkah = document.getElementById('newSteps').value
+                .split('\n')
+                .filter(baris => baris.trim() !== '')
+                .map(baris => baris.trim());
+
+            const resepBaru = {
+                id: idBaru,
+                kategori: kategori,
+                stiker: '✨',
+                judul: judul,
+                deskripsi: deskripsi,
+                gambar: gambar,
+                waktu: currentLang === 'id' ? '⏱️ 15 Menit' : '⏱️ 15 Mins',
+                kalori: '🔥 ±220 kkal',
+                biaya: '💰 ±Rp 15.000',
+                porsiDasar: 1,
+                satuanPorsi: currentLang === 'id' ? 'Porsi' : 'Serving',
+                bahan: daftarBahan,
+                langkah: daftarLangkah,
+                tips: currentLang === 'id'
+                    ? 'Sajikan selagi segar dengan penuh cinta agar rasanya makin nikmat!'
+                    : 'Serve fresh with love for the best taste!'
+            };
+
+            customResep[idBaru] = resepBaru;
+            localStorage.setItem('petiterose_custom_resep', JSON.stringify(customResep));
+            semuaResep = { ...resepBawaan, ...customResep };
+
+            renderGridResep();
+            tutupModalTambah();
+            event.target.reset();
+            tampilkanToast(uiText[currentLang].toastAdded);
+        }
+
+        function hapusResepCustom(idMenu) {
+            delete customResep[idMenu];
+            delete semuaResep[idMenu];
+            daftarFavorit = daftarFavorit.filter(id => id !== idMenu);
+
+            localStorage.setItem('petiterose_custom_resep', JSON.stringify(customResep));
+            localStorage.setItem('petiterose_favorit', JSON.stringify(daftarFavorit));
+
+            renderGridResep();
+            tampilkanToast(uiText[currentLang].toastDeleted);
+        }
+
+        // ================= SIDEBAR & LOVE =================
+        function toggleSidebar() {
+            const sidebar = document.getElementById('groupSidebar');
+            const backdrop = document.getElementById('sidebarBackdrop');
+            sidebar.classList.toggle('open');
+            backdrop.style.display = sidebar.classList.contains('open') ? 'block' : 'none';
+        }
+
+        function toggleLove(idMenu) {
+            if (daftarFavorit.includes(idMenu)) {
+                daftarFavorit = daftarFavorit.filter(id => id !== idMenu);
+            } else {
+                daftarFavorit.push(idMenu);
+                tampilkanToast(uiText[currentLang].toastFavAdded);
+            }
+            localStorage.setItem('petiterose_favorit', JSON.stringify(daftarFavorit));
+            renderGridResep();
+        }
+    </script>
+
+</body>
+</html>
